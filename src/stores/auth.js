@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import api from '@/services/api'
+import { ref } from 'vue'
 
 export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = ref(false)
@@ -8,22 +7,41 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(false)
   const error = ref(null)
 
-  // Mock login - Replace with your API
   const login = async (email, password) => {
     loading.value = true
     error.value = null
     try {
-      // Replace with actual API call
-      const response = await api.post('/auth/login', { email, password })
-      const { token, user: userData } = response.data
+      // Simulate API delay
+      await new Promise((resolve) => setTimeout(resolve, 800))
+
+      // Mock validation
+      if (!email || !password) {
+        error.value = 'Email and password required'
+        return false
+      }
+
+      // Mock user data
+      const mockUser = {
+        id: '1',
+        name: 'John Doe',
+        email: email,
+        role: 'user',
+      }
+
+      // Mock token
+      const mockToken = 'mock-token-' + Date.now()
+
+      localStorage.setItem('authToken', mockToken)
+      localStorage.setItem('user', JSON.stringify(mockUser))
       
-      localStorage.setItem('authToken', token)
-      user.value = userData
+      user.value = mockUser
       isAuthenticated.value = true
-      
+
+      console.log('✅ Mock login successful')
       return true
     } catch (err) {
-      error.value = err.response?.data?.message || 'Login failed'
+      error.value = 'Login failed'
+      console.error('Login error:', err)
       return false
     } finally {
       loading.value = false
@@ -34,20 +52,42 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true
     error.value = null
     try {
-      const response = await api.post('/auth/signup', { 
-        email, 
-        password, 
-        name 
-      })
-      const { token, user: userData } = response.data
+      // Simulate API delay
+      await new Promise((resolve) => setTimeout(resolve, 900))
+
+      // Mock validation
+      if (!email || !password || !name) {
+        error.value = 'All fields required'
+        return false
+      }
+
+      if (password.length < 8) {
+        error.value = 'Password must be 8+ characters'
+        return false
+      }
+
+      // Mock user data
+      const mockUser = {
+        id: '1',
+        name: name,
+        email: email,
+        role: 'user',
+      }
+
+      // Mock token
+      const mockToken = 'mock-token-' + Date.now()
+
+      localStorage.setItem('authToken', mockToken)
+      localStorage.setItem('user', JSON.stringify(mockUser))
       
-      localStorage.setItem('authToken', token)
-      user.value = userData
+      user.value = mockUser
       isAuthenticated.value = true
-      
+
+      console.log('✅ Mock signup successful')
       return true
     } catch (err) {
-      error.value = err.response?.data?.message || 'Signup failed'
+      error.value = 'Signup failed'
+      console.error('Signup error:', err)
       return false
     } finally {
       loading.value = false
@@ -56,15 +96,23 @@ export const useAuthStore = defineStore('auth', () => {
 
   const logout = () => {
     localStorage.removeItem('authToken')
+    localStorage.removeItem('user')
     user.value = null
     isAuthenticated.value = false
+    console.log('✅ Logout successful')
   }
 
   const checkAuth = () => {
     const token = localStorage.getItem('authToken')
-    if (token) {
+    const storedUser = localStorage.getItem('user')
+    
+    if (token && storedUser) {
       isAuthenticated.value = true
-      // Optionally verify token with backend
+      user.value = JSON.parse(storedUser)
+      console.log('✅ Auth restored from storage')
+    } else {
+      isAuthenticated.value = false
+      user.value = null
     }
   }
 
@@ -76,6 +124,6 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     signup,
     logout,
-    checkAuth
+    checkAuth,
   }
 })

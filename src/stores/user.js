@@ -1,18 +1,19 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import api from '@/services/api'
 
 export const useUserStore = defineStore('user', () => {
   const userRole = ref('user') // 'user', 'manager', 'admin'
-  const permissions = ref([])
+  const permissions = ref(['read', 'write'])
   const loading = ref(false)
 
   const fetchUserRole = async () => {
     loading.value = true
     try {
-      const response = await api.get('/user/role')
-      userRole.value = response.data.role
-      permissions.value = response.data.permissions
+      // Mock API call
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      
+      userRole.value = 'user'
+      permissions.value = ['read', 'write']
     } catch (err) {
       console.error('Failed to fetch user role:', err)
     } finally {
@@ -29,6 +30,6 @@ export const useUserStore = defineStore('user', () => {
     permissions,
     loading,
     fetchUserRole,
-    hasPermission
+    hasPermission,
   }
 })

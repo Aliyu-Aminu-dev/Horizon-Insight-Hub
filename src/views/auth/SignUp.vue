@@ -15,7 +15,7 @@
             alt="Horizon Logo"
             class="w-50 h-50 object-contain"
           />
-       </div>
+        </div>
       </div>
 
       <!-- Main Content Section (Middle) -->
@@ -32,13 +32,69 @@
 
       <!-- Footer Section (Bottom) -->
       <div class="flex items-center gap-8">
-        <div class="flex items-center gap-2 cursor-pointer hover:opacity-75 transition">
-          <span class="text-base font-medium text-gray-900">English</span>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="text-gray-600">
-            <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
+        <!-- Language Dropdown -->
+        <div class="relative">
+          <button
+            @click="showLanguageMenu = !showLanguageMenu"
+            class="flex items-center gap-2 cursor-pointer hover:opacity-75 transition"
+          >
+            <span class="text-base font-medium text-gray-900">
+              {{ selectedLanguage.name }}
+            </span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              class="text-gray-600 transition-transform"
+              :style="{ transform: showLanguageMenu ? 'rotate(180deg)' : 'rotate(0)' }"
+            >
+              <path
+                d="M4 6L8 10L12 6"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          <!-- Language Dropdown Menu with Scroll -->
+          <transition
+            enter-active-class="transition ease-out duration-100"
+            enter-from-class="transform opacity-0 scale-95"
+            enter-to-class="transform opacity-100 scale-100"
+            leave-active-class="transition ease-in duration-75"
+            leave-from-class="transform opacity-100 scale-100"
+            leave-to-class="transform opacity-0 scale-95"
+          >
+            <div
+              v-if="showLanguageMenu"
+              class="absolute left-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden"
+            >
+              <!-- Scrollable Container -->
+              <div class="max-h-24 overflow-y-auto">
+                <button
+                  v-for="lang in languages"
+                  :key="lang.code"
+                  @click="selectLanguage(lang)"
+                  :class="[
+                    'w-full text-left px-4 py-3 text-sm font-medium transition border-l-4',
+                    selectedLanguage.code === lang.code
+                      ? 'bg-blue-50 text-blue-600 border-blue-600'
+                      : 'text-gray-900 hover:bg-gray-50 border-transparent'
+                  ]"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="text-lg">{{ lang.flag }}</span>
+                    <span>{{ lang.name }}</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </transition>
         </div>
 
+        <!-- Links -->
         <a href="#" class="text-base font-medium text-blue-600 hover:text-blue-700 transition">
           Terms
         </a>
@@ -210,7 +266,7 @@
         </div>
 
         <!-- SSO Buttons -->
-                <!-- SSO Buttons -->
+               <!-- SSO Buttons -->
         <div class="flex gap-4">
           <!-- Google -->
           <button
@@ -284,13 +340,31 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 // Router and Store
 const router = useRouter()
 const authStore = useAuthStore()
+
+// Language State
+const showLanguageMenu = ref(false)
+
+const languages = ref([
+  { code: 'en', name: 'English', flag: '🇺🇸' },
+  { code: 'es', name: 'Español', flag: '🇪🇸' },
+  { code: 'fr', name: 'Français', flag: '🇫🇷' },
+  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+  { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+  { code: 'pt', name: 'Português', flag: '🇵🇹' },
+  { code: 'ja', name: '日本語', flag: '🇯🇵' },
+  { code: 'zh', name: '中文', flag: '🇨🇳' },
+  { code: 'ar', name: 'العربية', flag: '🇸🇦' },
+  { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+])
+
+const selectedLanguage = ref(languages.value[0])
 
 // Form State
 const form = ref({
@@ -303,6 +377,17 @@ const form = ref({
 
 const errors = ref({})
 const loading = ref(false)
+
+// Lifecycle - Load saved language on mount
+onMounted(() => {
+  const savedLanguage = localStorage.getItem('selectedLanguage')
+  if (savedLanguage) {
+    const found = languages.value.find(lang => lang.code === savedLanguage)
+    if (found) {
+      selectedLanguage.value = found
+    }
+  }
+})
 
 // Input styling function
 const inputStyle = (field) => {
@@ -320,6 +405,18 @@ const inputStyle = (field) => {
     transition: 'border-color 0.15s',
     boxSizing: 'border-box',
   }
+}
+
+// Language Handler
+const selectLanguage = (lang) => {
+  selectedLanguage.value = lang
+  showLanguageMenu.value = false
+
+  // Store language preference
+  localStorage.setItem('selectedLanguage', lang.code)
+
+  // Here you can add i18n logic to change the app language
+  console.log('Language changed to:', lang.name)
 }
 
 // Validation
@@ -427,5 +524,23 @@ input::placeholder {
 
 button {
   font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #999;
 }
 </style>

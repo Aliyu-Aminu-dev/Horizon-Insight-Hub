@@ -106,12 +106,7 @@ const routes = [
     ]
   },
 
-  // Error pages
-  {
-    path: '/403',
-    name: 'Forbidden',
-    component: () => import('@/views/Forbidden.vue')
-  },
+  // 404
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
@@ -124,8 +119,8 @@ const router = createRouter({
   routes
 })
 
-// Navigation Guards
-router.beforeEach(async (to, from, next) => {
+// Navigation Guards - UPDATED: No more next() callback
+router.beforeEach(async (to, from) => {
   const authStore = useAuthStore()
   const userStore = useUserStore()
 
@@ -134,12 +129,12 @@ router.beforeEach(async (to, from, next) => {
 
   // Guest routes (redirect authenticated users to home)
   if (to.meta.requiresGuest && authStore.isAuthenticated) {
-    return next('/')
+    return '/'
   }
 
   // Protected routes
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return next('/signin')
+    return '/signin'
   }
 
   // Role-based access
@@ -148,11 +143,11 @@ router.beforeEach(async (to, from, next) => {
       await userStore.fetchUserRole()
     }
     if (!to.meta.roles.includes(userStore.userRole)) {
-      return next('/403')
+      return '/403'
     }
   }
 
-  next()
+  // Allow navigation (return undefined or nothing)
 })
 
 export default router
