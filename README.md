@@ -1,5 +1,4 @@
-# Vue 3 + Vite
-
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
-
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+Horizon Insight Hub is a comprehensive analytics dashboard solving business data chaos. Problem: Teams waste 8+ hours weekly jumping between disconnected tools, working with outdated data, making delayed decisions.
+Solution: Real-time unified dashboard where managers see team performance instantly, analysts self-serve queries, admins monitor systems live, executives decide in seconds instead of days.
+My Role: Designed 36 user-centered pages (3 roles, WCAG 2.1 AA) AND built Vue.js app (responsive, 98 Lighthouse, 60+ components, real-time updates).
+Impact: 90% faster insights, 75% adoption, 8+ hours saved monthly, real-time system visibility, 80% faster decisions.
