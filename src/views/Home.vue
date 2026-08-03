@@ -23,22 +23,25 @@
       </button>
     </div>
 
-    <!-- Stats Cards Grid -->
+   <!-- Stats Cards Grid -->
     <div
       style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px"
     >
       <div
         v-for="stat in stats"
         :key="stat.label"
-        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #DFE3E6"
       >
         <div
           style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px"
         >
           <div
-            :style="getStatIconStyle(stat.color)"
           >
-            {{ stat.icon }}
+            <img 
+              :src="stat.image" 
+              :alt="stat.label"
+              style="width: 30px; height: 30px; object-fit: contain"
+            />
           </div>
           <span
             :style="getStatBadgeStyle(stat.badgeUp)"
@@ -326,10 +329,10 @@ const formatCurrency = (value) => {
   return `₦${value}`
 }
 
-// Stats Data
+// Stats Data with image paths
 const stats = ref([
   {
-    icon: '📈',
+    image: new URL('@/assets/images/Revenue.png', import.meta.url).href,
     label: 'Total Revenue',
     value: '₦1.24M',
     badge: '+12.3%',
@@ -337,7 +340,7 @@ const stats = ref([
     color: '#eef0fd',
   },
   {
-    icon: '👥',
+    image: new URL('@/assets/images/user.png', import.meta.url).href,
     label: 'Active Users',
     value: '8,429',
     badge: '+5.7%',
@@ -345,7 +348,7 @@ const stats = ref([
     color: '#eefbf3',
   },
   {
-    icon: '🔄',
+    image: new URL('@/assets/images/conversion.png', import.meta.url).href,
     label: 'Conversion',
     value: '3.8%',
     badge: '-0.4%',
@@ -353,7 +356,7 @@ const stats = ref([
     color: '#fef9ee',
   },
   {
-    icon: '⚡',
+    image: new URL('@/assets/images/session.png', import.meta.url).href,
     label: 'Avg Session',
     value: '4m 32s',
     badge: '+8.2%',
