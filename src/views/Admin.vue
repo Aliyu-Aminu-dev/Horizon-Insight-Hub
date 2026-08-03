@@ -16,20 +16,17 @@
           style="display: flex; align-items: center; gap: 4px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
         >
           June
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path
-              d="M3 4.5L6 7.5L9 4.5"
-              stroke="#707070"
-              stroke-width="1.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <ChevronDown :size="18" class="text-gray-600 hidden md:block" />
         </button>
         <button
           style="display: flex; align-items: center; gap: 6px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
         >
-          ⬇ Export Data
+        <img
+          src="@/assets/images/download.png"
+          alt="download"
+          class="w-3 h-3 rounded-full object-cover flex-shrink-0"
+        />
+         Export Data
         </button>
       </div>
     </div>
@@ -41,15 +38,18 @@
       <div
         v-for="stat in adminStats"
         :key="stat.label"
-        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #DFE3E6"
       >
         <div
           style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px"
         >
           <div
-            :style="getStatIconStyle(stat.color)"
           >
-            {{ stat.icon }}
+            <img 
+              :src="stat.image" 
+              :alt="stat.label"
+              style="width: 30px; height: 30px; object-fit: contain"
+            />
           </div>
           <span :style="getStatBadgeStyle(stat.badgeUp, stat.badgeGray)">
             {{ !stat.badgeGray && (stat.badgeUp ? '↗' : '↘') }} {{ stat.badge }}
@@ -80,7 +80,7 @@
     <div v-if="activeTab === 'Overview'" style="display: grid; grid-template-columns: 1fr 320px; gap: 16px; margin-bottom: 24px">
       <!-- API Performance Chart -->
       <div
-        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #DFE3E6"
       >
         <div style="margin-bottom: 16px">
           <div style="font-weight: 700; font-size: 15px; color: #080c18">
@@ -96,7 +96,7 @@
 
       <!-- Statistics Donut -->
       <div
-        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #DFE3E6"
       >
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px">
           <div style="font-weight: 700; font-size: 15px; color: #080c18">
@@ -138,7 +138,7 @@
     </div>
 
     <!-- Failed Data Syncs Table -->
-    <div v-if="activeTab === 'Overview'" style="background: white; border-radius: 12px; border: 1px solid #f3f4f6; overflow: hidden">
+    <div v-if="activeTab === 'Overview'" style="background: white; border-radius: 12px; border: 1px solid #DFE3E6; overflow: hidden">
       <div
         style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6"
       >
@@ -213,7 +213,7 @@
     <!-- Users & Permissions Tab -->
     <div
       v-if="activeTab === 'Users & Permissions'"
-      style="background: white; border-radius: 12px; padding: 32px; border: 1px solid #f3f4f6; text-align: center; color: #707070"
+      style="background: white; border-radius: 12px; padding: 32px; border: 1px solid #DFE3E6; text-align: center; color: #707070"
     >
       <div style="font-size: 40px; margin-bottom: 12px">🔐</div>
       <p style="font-weight: 600; font-size: 16px; color: #080c18">
@@ -227,7 +227,7 @@
     <!-- Audit Log Tab -->
     <div
       v-if="activeTab === 'Audit Log'"
-      style="background: white; border-radius: 12px; padding: 32px; border: 1px solid #f3f4f6; text-align: center; color: #707070"
+      style="background: white; border-radius: 12px; padding: 32px; border: 1px solid #DFE3E6; text-align: center; color: #707070"
     >
       <div style="font-size: 40px; margin-bottom: 12px">📋</div>
       <p style="font-weight: 600; font-size: 16px; color: #080c18">
@@ -242,6 +242,9 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import {
+  ChevronDown,
+} from 'lucide-vue-next'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -296,7 +299,7 @@ const getStatBadgeStyle = (up, gray) => ({
 // Data
 const adminStats = ref([
   {
-    icon: '👥',
+    image: new URL('@/assets/images/Active.png', import.meta.url).href,
     label: 'Active Users',
     value: '8,429',
     badge: '+5.7%',
@@ -305,7 +308,7 @@ const adminStats = ref([
     color: '#eef0fd',
   },
   {
-    icon: '⚡',
+    image: new URL('@/assets/images/API.png', import.meta.url).href,
     label: 'API Uptime',
     value: '99.7%',
     badge: '+0.2%',
@@ -314,7 +317,7 @@ const adminStats = ref([
     color: '#eefbf3',
   },
   {
-    icon: '📊',
+    image: new URL('@/assets/images/Data.png', import.meta.url).href,
     label: 'Data Freshness',
     value: '1.2h',
     badge: 'On time',
@@ -323,7 +326,7 @@ const adminStats = ref([
     color: '#fef9ee',
   },
   {
-    icon: '🚨',
+    image: new URL('@/assets/images/Failed.png', import.meta.url).href,
     label: 'Failed Syncs',
     value: '3',
     badge: '+2 today',
