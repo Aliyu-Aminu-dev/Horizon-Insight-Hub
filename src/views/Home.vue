@@ -60,11 +60,11 @@
 
     <!-- Chart + Team Activity Grid -->
     <div
-      style="display: grid; grid-template-columns: 1fr 320px; gap: 16px; margin-bottom: 24px"
+      style="display: grid; grid-template-columns: 1fr 360px; gap: 16px; margin-bottom: 24px"
     >
       <!-- Revenue Chart -->
       <div
-        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #DFE3E6"
       >
         <div
           style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px"
@@ -97,7 +97,7 @@
         <canvas ref="revenueChartRef"></canvas>
       </div>
 
-      <!-- Team Activity -->
+     <!-- Team Activity -->
       <div
         style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
       >
@@ -115,26 +115,35 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 14px">
-          <div v-for="(activity, idx) in teamActivity" :key="idx">
-            <p style="margin: 0; font-size: 12px; color: #080c18; line-height: 1.4">
-              <span style="color: #1222c7; font-weight: 600; cursor: pointer">
-                {{ activity.user }}
-              </span>
-              {{ activity.action }}
-              <span style="color: #1222c7; font-weight: 600; cursor: pointer">
-                {{ activity.item }}
-              </span>
-            </p>
-            <p style="margin: 2px 0 0; font-size: 11px; color: #ababab">
-              {{ activity.time }}
-            </p>
+          <div v-for="(activity, idx) in teamActivity" :key="idx" style="display: flex; align-items: flex-start; gap: 10px">
+            <!-- Avatar Image -->
+            <img 
+              :src="activity.avatar" 
+              :alt="activity.user"
+              style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-top: 2px"
+            />
+            <!-- Activity Text -->
+            <div style="flex: 1">
+              <p style="margin: 0; font-size: 12px; color: #080c18; line-height: 1.4">
+                <span style="color: #1222c7; font-weight: 600; cursor: pointer">
+                  {{ activity.user }}
+                </span>
+                {{ activity.action }}
+                <span style="color: #1222c7; font-weight: 600; cursor: pointer">
+                  {{ activity.item }}
+                </span>
+              </p>
+              <p style="margin: 2px 0 0; font-size: 11px; color: #ababab">
+                {{ activity.time }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Pinned Dashboards & Top Performers Table -->
-    <div style="background: white; border-radius: 12px; border: 1px solid #f3f4f6; overflow: hidden">
+    <div style="background: white; border-radius: 12px; border: 1px solid #DFE3E6; overflow: hidden">
       <!-- Header -->
       <div
         style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6"
@@ -380,43 +389,49 @@ const revenueData = [
   { month: 'Nov', value: 1240000 },
 ]
 
-// Team Activity Data
+// Team Activity Data with images
 const teamActivity = ref([
   {
     user: 'Sarah Tunde',
     action: 'updated',
     item: 'Q2 Sales Dashboard',
     time: '2w ago',
+    avatar: new URL('@/assets/images/Sarah.png', import.meta.url).href,
   },
   {
     user: 'Marcus Eze',
     action: 'shared',
     item: 'Customer Retention Report',
     time: '18m ago',
+    avatar: new URL('@/assets/images/marcus.png', import.meta.url).href,
   },
   {
     user: 'Bella Sydney',
     action: 'created alert on',
     item: 'Revenue Threshold',
     time: '1h ago',
+    avatar: new URL('@/assets/images/bella.png', import.meta.url).href,
   },
   {
     user: 'Jake Thornton',
     action: 'exported',
     item: 'User Activity Data',
     time: '2h ago',
+    avatar: new URL('@/assets/images/jake.png', import.meta.url).href,
   },
   {
     user: 'Emma Walsh',
     action: 'commented on',
     item: 'Pipeline Analysis',
     time: '3h ago',
+    avatar: new URL('@/assets/images/emma.png', import.meta.url).href,
   },
   {
     user: 'Liam Booth',
     action: 'updated perms for',
     item: 'Analytics Team',
     time: '5h ago',
+    avatar: new URL('@/assets/images/liam.png', import.meta.url).href,
   },
 ])
 
