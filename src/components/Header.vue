@@ -1,29 +1,18 @@
 <template>
-  <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-8 sticky top-0 z-50 flex-shrink-0" style="position: sticky; top: 0">
+  <header class="bg-white border-b border-gray-200 h-20 flex items-center justify-between px-8 sticky top-0 z-50 flex-shrink-0" style="position: sticky; top: 0">
     <!-- Left section -->
-    <div class="flex items-center gap-4">
-      <button
-        @click="$emit('toggle-sidebar')"
-        class="p-2 hover:bg-gray-100 rounded-lg transition md:hidden"
-      >
-        <Menu :size="20" class="text-gray-600" />
-      </button>
-      <h1 class="text-lg font-semibold text-gray-900 hidden md:block">
-        {{ pageTitle }}
-      </h1>
-    </div>
-
-    <!-- Right section -->
-    <div class="flex items-center gap-4">
-      <!-- Search -->
+    <!-- Search -->
       <div class="hidden md:flex items-center gap-2 bg-gray-100 rounded-lg px-4 py-2 flex-1 max-w-xs">
         <Search :size="18" class="text-gray-400" />
         <input
           type="text"
-          placeholder="Search..."
+          placeholder="Search dashboards, metrics, reports…"
           class="bg-transparent outline-none text-sm text-gray-700 placeholder-gray-400 w-full"
         />
       </div>
+
+    <!-- Right section -->
+    <div class="flex items-center gap-4">
 
       <!-- Notifications -->
       <div class="relative">
@@ -32,7 +21,13 @@
           @click="showNotifications = !showNotifications"
         >
           <Bell :size="20" class="text-gray-600 hover:text-gray-900 transition" />
-          <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+          <!-- Badge with notification count -->
+          <span 
+            v-if="notifications.length > 0"
+            class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold"
+          >
+            {{ notifications.length }}
+          </span>
         </button>
 
         <!-- Notifications Dropdown -->
@@ -40,8 +35,11 @@
           v-if="showNotifications"
           class="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl z-50"
         >
-          <div class="p-4 border-b border-gray-200">
+          <div class="p-4 border-b border-gray-200 flex items-center justify-between">
             <h3 class="font-semibold text-gray-900">Notifications</h3>
+            <span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full font-semibold">
+              {{ notifications.length }}
+            </span>
           </div>
           <div class="max-h-96 overflow-y-auto">
             <div
@@ -54,6 +52,9 @@
               <p class="text-xs text-gray-400 mt-2">{{ notification.time }}</p>
             </div>
           </div>
+          <div v-if="notifications.length === 0" class="p-8 text-center">
+            <p class="text-gray-500 text-sm">No notifications</p>
+          </div>
         </div>
       </div>
 
@@ -65,9 +66,11 @@
           class="flex items-center gap-2 p-1 hover:bg-gray-100 rounded-lg transition focus:outline-none"
           @click="toggleUserMenu"
         >
-          <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-            {{ userInitial }}
-          </div>
+        <img
+          src="@/assets/images/profile.png"
+          alt="userName"
+          class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+        />
           <ChevronDown :size="18" class="text-gray-600 hidden md:block" />
         </button>
 
