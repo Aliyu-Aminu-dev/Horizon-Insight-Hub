@@ -2,16 +2,36 @@
   <router-link
     :to="item.path"
     :class="cn(
-      'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors group',
+      'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative',
       isActive
-        ? 'bg-primary-600 text-white'
-        : 'text-gray-400 hover:text-white hover:bg-dark-bg'
+        ? 'bg-blue-50 text-blue-600 font-semibold'
+        : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
     )"
+    :title="collapsed ? item.label : ''"
   >
-    <component :is="item.icon" class="w-5 h-5 flex-shrink-0" />
-    <span v-if="!collapsed" class="text-sm font-medium truncate">
+    <!-- Icon -->
+    <component
+      :is="item.icon"
+      :size="20"
+      :class="cn(
+        'flex-shrink-0 transition-colors',
+        isActive ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'
+      )"
+    />
+
+    <!-- Label -->
+    <span
+      v-if="!collapsed"
+      class="text-sm font-medium truncate"
+    >
       {{ item.label }}
     </span>
+
+    <!-- Active indicator (collapsed) -->
+    <div
+      v-if="collapsed && isActive"
+      class="absolute right-0 top-1/2 transform -translate-y-1/2 w-1 h-6 bg-blue-600 rounded-l"
+    />
   </router-link>
 </template>
 
@@ -21,13 +41,32 @@ import { useRoute } from 'vue-router'
 import { cn } from '@/utils/cn'
 
 const props = defineProps({
-  item: Object,
-  collapsed: Boolean
+  item: {
+    type: Object,
+    required: true,
+    validator: (value) => value.label && value.path && value.icon,
+  },
+  collapsed: Boolean,
 })
 
 const route = useRoute()
 
 const isActive = computed(() => {
-  return route.path === props.item.path || route.path.startsWith(props.item.path + '/')
+  // Exact match for root
+  if (props.item.path === '/') {
+    return route.path === '/'
+  }
+  // Starts with for subpaths
+  return route.path.startsWith(props.item.path)
 })
 </script>
+
+<style scoped>
+a {
+  text-decoration: none;
+}
+
+a:focus {
+  outline: none;
+}
+</style>

@@ -1,60 +1,251 @@
 <template>
-  <div class="space-y-8">
-    <!-- Welcome Banner -->
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-8 text-white shadow-lg">
-      <h1 class="text-4xl font-bold mb-2">Welcome back, {{ userName }}!</h1>
-      <p class="text-blue-100">Here's what's happening with your analytics today.</p>
+  <div style="padding: 24px 28px; font-family: 'Plus Jakarta Sans', sans-serif">
+    <!-- Header Row -->
+    <div
+      style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px"
+    >
+      <div>
+        <h1 style="font-weight: 700; font-size: 24px; color: #080c18; margin: 0">
+          Welcome back, {{ userName }}!
+        </h1>
+        <p style="font-weight: 400; font-size: 13px; color: #707070; margin: 4px 0 0">
+          Last login: Today at 9:14 AM
+          <span style="color: #1222c7; font-weight: 600; cursor: pointer">
+            • Admin
+          </span>
+        </p>
+      </div>
+      <button
+        @click="openNewDashboard"
+        style="display: flex; align-items: center; gap: 6px; background: #1222c7; border: none; border-radius: 8px; padding: 10px 18px; color: white; font-weight: 600; font-size: 13px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
+      >
+        <span style="font-size: 16px">+</span> New Dashboard
+      </button>
     </div>
 
-    <!-- Stats Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Stats Cards Grid -->
+    <div
+      style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px"
+    >
       <div
         v-for="stat in stats"
         :key="stat.label"
-        class="bg-white rounded-lg p-6 shadow-md hover:shadow-lg transition-shadow"
+        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #f3f4f6"
       >
-        <div class="flex items-center justify-between mb-4">
-          <p class="text-gray-600 text-sm font-medium">{{ stat.label }}</p>
-          <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-            <component :is="stat.icon" class="w-5 h-5 text-blue-600" />
+        <div
+          style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px"
+        >
+          <div
+            :style="getStatIconStyle(stat.color)"
+          >
+            {{ stat.icon }}
+          </div>
+          <span
+            :style="getStatBadgeStyle(stat.badgeUp)"
+          >
+            {{ stat.badgeUp ? '↗' : '↘' }} {{ stat.badge }}
+          </span>
+        </div>
+        <div style="font-weight: 700; font-size: 26px; color: #080c18; line-height: 1; margin-bottom: 4px">
+          {{ stat.value }}
+        </div>
+        <div style="font-weight: 400; font-size: 13px; color: #707070">
+          {{ stat.label }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart + Team Activity Grid -->
+    <div
+      style="display: grid; grid-template-columns: 1fr 320px; gap: 16px; margin-bottom: 24px"
+    >
+      <!-- Revenue Chart -->
+      <div
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+      >
+        <div
+          style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px"
+        >
+          <div>
+            <div style="font-weight: 700; font-size: 15px; color: #080c18">
+              Revenue Overview
+            </div>
+            <div style="font-weight: 400; font-size: 12px; color: #707070">
+              Jan – Dec 2024
+            </div>
+          </div>
+          <button
+            style="display: flex; align-items: center; gap: 4px; border: 1px solid #e5e7eb; border-radius: 6px; padding: 4px 10px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
+          >
+            December
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path
+                d="M3 4.5L6 7.5L9 4.5"
+                stroke="#707070"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Chart -->
+        <canvas ref="revenueChartRef"></canvas>
+      </div>
+
+      <!-- Team Activity -->
+      <div
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+      >
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px"
+        >
+          <div style="font-weight: 700; font-size: 15px; color: #080c18">
+            Team Activity
+          </div>
+          <span
+            style="font-size: 13px; color: #1222c7; font-weight: 600; cursor: pointer"
+          >
+            View all
+          </span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <div v-for="(activity, idx) in teamActivity" :key="idx">
+            <p style="margin: 0; font-size: 12px; color: #080c18; line-height: 1.4">
+              <span style="color: #1222c7; font-weight: 600; cursor: pointer">
+                {{ activity.user }}
+              </span>
+              {{ activity.action }}
+              <span style="color: #1222c7; font-weight: 600; cursor: pointer">
+                {{ activity.item }}
+              </span>
+            </p>
+            <p style="margin: 2px 0 0; font-size: 11px; color: #ababab">
+              {{ activity.time }}
+            </p>
           </div>
         </div>
-        <p class="text-3xl font-bold text-gray-900">{{ stat.value }}</p>
-        <p class="text-sm text-green-600 mt-2">{{ stat.change }}</p>
       </div>
     </div>
 
-    <!-- Charts Row -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Revenue Trend Chart -->
-      <div class="bg-white rounded-lg p-6 shadow-md">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Revenue Trend</h3>
-        <LineChart :chartData="revenueChartData" :options="chartOptions" />
-      </div>
-
-      <!-- Traffic Sources Chart -->
-      <div class="bg-white rounded-lg p-6 shadow-md">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Traffic Sources</h3>
-        <PieChart :chartData="trafficChartData" :options="chartOptions" />
-      </div>
-    </div>
-
-    <!-- Recent Activity -->
-    <div class="bg-white rounded-lg p-6 shadow-md">
-      <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
-      <div class="space-y-4">
-        <div
-          v-for="activity in activities"
-          :key="activity.id"
-          class="flex items-start gap-4 pb-4 border-b last:border-b-0"
+    <!-- Pinned Dashboards & Top Performers Table -->
+    <div style="background: white; border-radius: 12px; border: 1px solid #f3f4f6; overflow: hidden">
+      <!-- Header -->
+      <div
+        style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6"
+      >
+        <div style="font-weight: 700; font-size: 14px; color: #080c18">
+          Pinned Dashboards
+        </div>
+        <span
+          style="font-size: 13px; color: #1222c7; font-weight: 600; cursor: pointer"
         >
-          <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-            <component :is="activity.icon" class="w-5 h-5 text-blue-600" />
-          </div>
-          <div class="flex-1">
-            <p class="text-gray-900 font-medium">{{ activity.title }}</p>
-            <p class="text-gray-500 text-sm">{{ activity.time }}</p>
-          </div>
+          Browse all ›
+        </span>
+      </div>
+
+      <!-- Top Performers Header -->
+      <div
+        style="padding: 16px 20px 12px; display: flex; justify-content: space-between; align-items: center"
+      >
+        <div style="font-weight: 700; font-size: 16px; color: #080c18">
+          Top Performers
+        </div>
+        <div style="display: flex; gap: 4px">
+          <button
+            v-for="timeRange in timeRanges"
+            :key="timeRange"
+            @click="activeRange = timeRange"
+            :class="['time-range-btn', { active: activeRange === timeRange }]"
+          >
+            {{ timeRange }}
+          </button>
+          <button
+            style="background: none; border: none; cursor: pointer; color: #707070; padding: 4px 6px"
+          >
+            ⋮
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <table style="width: 100%; border-collapse: collapse">
+        <tbody>
+          <tr v-for="(performer, idx) in performers" :key="idx" style="border-top: 1px solid #f3f4f6">
+            <!-- Avatar -->
+            <td style="padding: 12px 20px; width: 36px">
+              <div
+                style="width: 32px; height: 32px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #1222c7"
+              >
+                {{ performer.name.charAt(0) }}
+              </div>
+            </td>
+
+            <!-- Name & Market Cap -->
+            <td style="padding: 12px 8px">
+              <div style="font-weight: 600; font-size: 14px; color: #080c18">
+                {{ performer.name }}
+              </div>
+              <div style="font-weight: 400; font-size: 12px; color: #707070">
+                {{ performer.cap }}
+              </div>
+            </td>
+
+            <!-- Category & Date -->
+            <td style="padding: 12px 8px">
+              <div style="font-weight: 500; font-size: 14px; color: #080c18">
+                {{ performer.category }}
+              </div>
+              <div style="font-weight: 400; font-size: 12px; color: #707070">
+                {{ performer.date }}
+              </div>
+            </td>
+
+            <!-- Price & Change -->
+            <td style="padding: 12px 20px; text-align: right">
+              <div style="font-weight: 600; font-size: 14px; color: #080c18">
+                {{ performer.price }}
+              </div>
+              <div :style="getPerformerChangeStyle(performer.up)">
+                {{ performer.change }}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        style="padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f3f4f6"
+      >
+        <span style="font-size: 13px; color: #707070">
+          Showing {{ performers.length }} of 25 Results
+        </span>
+        <div style="display: flex; gap: 4px; align-items: center">
+          <button
+            @click="currentPage = Math.max(1, currentPage - 1)"
+            style="background: none; border: none; cursor: pointer; color: #707070; padding: 4px 6px"
+          >
+            ‹
+          </button>
+
+          <button
+            v-for="page in paginationPages"
+            :key="page"
+            @click="typeof page === 'number' && (currentPage = page)"
+            :class="['pagination-btn', { active: currentPage === page }]"
+          >
+            {{ page }}
+          </button>
+
+          <button
+            @click="currentPage = Math.min(10, currentPage + 1)"
+            style="background: none; border: none; cursor: pointer; color: #707070; padding: 4px 6px"
+          >
+            ›
+          </button>
         </div>
       </div>
     </div>
@@ -62,9 +253,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { LineChart, PieChart } from 'vue-chartjs'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -74,17 +264,8 @@ import {
   Title,
   Tooltip,
   Legend,
-  ArcElement,
+  Filler,
 } from 'chart.js'
-import {
-  TrendingUp,
-  Users,
-  Target,
-  Eye,
-  Plus,
-  Database,
-  Share2,
-} from 'lucide-vue-next'
 
 ChartJS.register(
   CategoryScale,
@@ -94,135 +275,335 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  ArcElement
+  Filler
 )
 
 const authStore = useAuthStore()
+const revenueChartRef = ref(null)
+let revenueChart = null
 
-const userName = computed(() => authStore.user?.name || 'User')
+// Computed properties
+const userName = computed(() => {
+  const name = authStore.user?.name || 'User'
+  return name.split(' ')[0]
+})
+
+// State
+const activeRange = ref('1H')
+const currentPage = ref(1)
+
+// Style helper functions
+const getStatIconStyle = (color) => ({
+  width: '36px',
+  height: '36px',
+  background: color,
+  borderRadius: '8px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: '18px',
+})
+
+const getStatBadgeStyle = (badgeUp) => ({
+  background: badgeUp ? '#eefbf3' : '#fff0f0',
+  color: badgeUp ? '#16a34a' : '#ef4444',
+  fontSize: '11px',
+  fontWeight: 600,
+  padding: '3px 8px',
+  borderRadius: '20px',
+})
+
+const getPerformerChangeStyle = (up) => ({
+  fontWeight: 600,
+  fontSize: '12px',
+  color: up ? '#16a34a' : '#ef4444',
+})
+
+// Format currency function
+const formatCurrency = (value) => {
+  if (value >= 1000000) return `₦${(value / 1000000).toFixed(1)}M`
+  if (value >= 1000) return `₦${(value / 1000).toFixed(0)}K`
+  return `₦${value}`
+}
 
 // Stats Data
 const stats = ref([
   {
+    icon: '📈',
     label: 'Total Revenue',
-    value: '$45,231.89',
-    change: '+20.1% from last month',
-    icon: TrendingUp,
+    value: '₦1.24M',
+    badge: '+12.3%',
+    badgeUp: true,
+    color: '#eef0fd',
   },
   {
+    icon: '👥',
     label: 'Active Users',
-    value: '8,234',
-    change: '+15.3% from last month',
-    icon: Users,
+    value: '8,429',
+    badge: '+5.7%',
+    badgeUp: true,
+    color: '#eefbf3',
   },
   {
-    label: 'Conversion Rate',
-    value: '3.24%',
-    change: '+2.1% from last month',
-    icon: Target,
+    icon: '🔄',
+    label: 'Conversion',
+    value: '3.8%',
+    badge: '-0.4%',
+    badgeUp: false,
+    color: '#fef9ee',
   },
   {
-    label: 'Total Views',
-    value: '120,325',
-    change: '+8.7% from last month',
-    icon: Eye,
+    icon: '⚡',
+    label: 'Avg Session',
+    value: '4m 32s',
+    badge: '+8.2%',
+    badgeUp: true,
+    color: '#fff0f9',
   },
 ])
 
 // Revenue Chart Data
-const revenueChartData = ref({
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [
-    {
-      label: 'Revenue',
-      borderColor: '#2563eb',
-      backgroundColor: 'rgba(37, 99, 235, 0.1)',
-      data: [12000, 19000, 15000, 25000, 22000, 30000],
-      fill: true,
-      tension: 0.4,
-      borderWidth: 2,
-      pointRadius: 5,
-      pointBackgroundColor: '#2563eb',
-      pointBorderColor: '#fff',
-      pointBorderWidth: 2,
-    },
-  ],
-})
+const revenueData = [
+  { month: 'Jan', value: 210000 },
+  { month: 'Feb', value: 350000 },
+  { month: 'Mar', value: 420000 },
+  { month: 'Apr', value: 390000 },
+  { month: 'May', value: 580000 },
+  { month: 'Jun', value: 720000 },
+  { month: 'Jul', value: 850000 },
+  { month: 'Aug', value: 980000 },
+  { month: 'Sep', value: 1100000 },
+  { month: 'Oct', value: 1050000 },
+  { month: 'Nov', value: 1240000 },
+]
 
-// Traffic Chart Data
-const trafficChartData = ref({
-  labels: ['Direct', 'Organic', 'Social', 'Referral', 'Paid'],
-  datasets: [
-    {
-      label: 'Traffic',
-      data: [30, 25, 20, 15, 10],
-      backgroundColor: [
-        '#2563eb',
-        '#7c3aed',
-        '#db2777',
-        '#f59e0b',
-        '#06b6d4',
-      ],
-      borderColor: '#fff',
-      borderWidth: 2,
-    },
-  ],
-})
-
-// Chart Options
-const chartOptions = ref({
-  responsive: true,
-  maintainAspectRatio: true,
-  plugins: {
-    legend: {
-      display: true,
-      position: 'bottom',
-    },
-    tooltip: {
-      backgroundColor: 'rgba(0, 0, 0, 0.8)',
-      padding: 12,
-      titleFont: { size: 14 },
-      bodyFont: { size: 12 },
-    },
-  },
-  scales: {
-    y: {
-      beginAtZero: true,
-      grid: {
-        color: 'rgba(0, 0, 0, 0.05)',
-      },
-    },
-    x: {
-      grid: {
-        display: false,
-      },
-    },
-  },
-})
-
-// Recent Activities
-const activities = ref([
+// Team Activity Data
+const teamActivity = ref([
   {
-    id: 1,
-    title: 'New dashboard created',
-    time: '2 hours ago',
-    icon: Plus,
+    user: 'Sarah Tunde',
+    action: 'updated',
+    item: 'Q2 Sales Dashboard',
+    time: '2w ago',
   },
   {
-    id: 2,
-    title: 'Data source connected',
-    time: '4 hours ago',
-    icon: Database,
+    user: 'Marcus Eze',
+    action: 'shared',
+    item: 'Customer Retention Report',
+    time: '18m ago',
   },
   {
-    id: 3,
-    title: 'Report shared with team',
-    time: '1 day ago',
-    icon: Share2,
+    user: 'Bella Sydney',
+    action: 'created alert on',
+    item: 'Revenue Threshold',
+    time: '1h ago',
+  },
+  {
+    user: 'Jake Thornton',
+    action: 'exported',
+    item: 'User Activity Data',
+    time: '2h ago',
+  },
+  {
+    user: 'Emma Walsh',
+    action: 'commented on',
+    item: 'Pipeline Analysis',
+    time: '3h ago',
+  },
+  {
+    user: 'Liam Booth',
+    action: 'updated perms for',
+    item: 'Analytics Team',
+    time: '5h ago',
   },
 ])
+
+// Time Ranges
+const timeRanges = ref(['1H', '1D', '7D', '1M'])
+
+// Top Performers Data
+const performers = ref([
+  {
+    name: 'Bitcoin',
+    cap: '₦18.7 Billions',
+    category: 'Branded T-Shirts',
+    date: '24 Apr 2021',
+    price: '₦12,863.08',
+    change: '+₦67.21 (+4.33%)',
+    up: true,
+  },
+  {
+    name: 'Eathereum',
+    cap: '₦27.4 Billions',
+    category: 'Branded T-Shirts',
+    date: '24 Apr 2021',
+    price: '₦08,266.04',
+    change: '+₦51.19 (+5.64%)',
+    up: true,
+  },
+  {
+    name: 'Avalanche',
+    cap: '₦12.9 Billions',
+    category: 'Branded T-Shirts',
+    date: '24 Apr 2021',
+    price: '₦11,896.13',
+    change: '-₦59.01 (-4.08%)',
+    up: false,
+  },
+  {
+    name: 'Dogecoin',
+    cap: '₦09.5 Billions',
+    category: 'Branded T-Shirts',
+    date: '24 Apr 2021',
+    price: '₦15,999.06',
+    change: '+₦74.05 (+3.12%)',
+    up: true,
+  },
+  {
+    name: 'Binance',
+    cap: '₦14.2 Billions',
+    category: 'Branded T-Shirts',
+    date: '24 Apr 2021',
+    price: '₦13,786.18',
+    change: '-₦81.05 (-9.22%)',
+    up: false,
+  },
+  {
+    name: 'Litecoin',
+    cap: '₦09.5 Billions',
+    category: 'Branded T-Shirts',
+    date: '24 Apr 2021',
+    price: '₦10,604.27',
+    change: '+₦76.12 (+4.92%)',
+    up: true,
+  },
+])
+
+// Pagination computed property
+const paginationPages = computed(() => {
+  const pages = []
+  for (let i = 1; i <= 3; i++) {
+    pages.push(i)
+  }
+  pages.push('...')
+  pages.push(10)
+  return pages
+})
+
+// Initialize Chart
+onMounted(() => {
+  if (revenueChartRef.value) {
+    const ctx = revenueChartRef.value.getContext('2d')
+
+    // Destroy existing chart if it exists
+    if (revenueChart) {
+      revenueChart.destroy()
+    }
+
+    revenueChart = new ChartJS(ctx, {
+      type: 'line',
+      data: {
+        labels: revenueData.map((d) => d.month),
+        datasets: [
+          {
+            label: 'Revenue',
+            data: revenueData.map((d) => d.value),
+            borderColor: '#1222c7',
+            backgroundColor: 'rgba(18, 34, 199, 0.1)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2,
+            pointRadius: 4,
+            pointBackgroundColor: '#1222c7',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            display: false,
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            padding: 12,
+            titleFont: { size: 14 },
+            bodyFont: { size: 12 },
+            callbacks: {
+              label: (context) => formatCurrency(context.parsed.y),
+            },
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(0, 0, 0, 0.05)',
+            },
+            ticks: {
+              callback: (value) => formatCurrency(value),
+            },
+          },
+          x: {
+            grid: {
+              display: false,
+            },
+          },
+        },
+      },
+    })
+  }
+})
+
+// Methods
+const openNewDashboard = () => {
+  console.log('Opening new dashboard modal')
+  // Add logic to open modal
+}
 </script>
 
 <style scoped>
-/* Optional: Add custom styles if needed */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+.time-range-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: #707070;
+  transition: all 0.2s ease;
+}
+
+.time-range-btn.active {
+  background: #1222c7;
+  color: white;
+}
+
+.pagination-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: #707070;
+  transition: all 0.2s ease;
+}
+
+.pagination-btn.active {
+  background: #1222c7;
+  color: white;
+}
+
+.pagination-btn:hover {
+  background: #f3f4f6;
+}
 </style>

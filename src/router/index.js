@@ -1,19 +1,18 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { useUserStore } from '@/stores/user'
 
 const routes = [
-  // Auth Routes (No Layout)
-  {
-    path: '/signup',
-    name: 'SignUp',
-    component: () => import('@/views/auth/SignUp.vue'),
-    meta: { requiresGuest: true }
-  },
+  // Auth Routes
   {
     path: '/signin',
     name: 'SignIn',
     component: () => import('@/views/auth/SignIn.vue'),
+    meta: { requiresGuest: true }
+  },
+  {
+    path: '/signup',
+    name: 'SignUp',
+    component: () => import('@/views/auth/SignUp.vue'),
     meta: { requiresGuest: true }
   },
   {
@@ -29,7 +28,7 @@ const routes = [
     meta: { requiresGuest: true }
   },
 
-  // Main App Routes (With Layout)
+  // Main Routes
   {
     path: '/',
     name: 'Home',
@@ -40,19 +39,19 @@ const routes = [
     path: '/analytics',
     name: 'Analytics',
     component: () => import('@/views/Analytics.vue'),
-    meta: { requiresAuth: true, roles: ['user', 'manager', 'admin'] }
+    meta: { requiresAuth: true }
   },
   {
     path: '/manager',
     name: 'Manager',
     component: () => import('@/views/Manager.vue'),
-    meta: { requiresAuth: true, roles: ['manager', 'admin'] }
+    meta: { requiresAuth: true }
   },
   {
     path: '/admin',
     name: 'Admin',
     component: () => import('@/views/Admin.vue'),
-    meta: { requiresAuth: true, roles: ['admin'] }
+    meta: { requiresAuth: true }
   },
   {
     path: '/builder',
@@ -61,9 +60,10 @@ const routes = [
     meta: { requiresAuth: true }
   },
 
-  // Settings Routes
+  // Settings
   {
     path: '/settings',
+    name: 'Settings',
     component: () => import('@/views/Settings/Settings.vue'),
     meta: { requiresAuth: true },
     children: [
@@ -74,36 +74,24 @@ const routes = [
       {
         path: 'profile',
         name: 'Profile',
-        component: () => import('@/views/Settings/Profile.vue')
+        component: () => import('@/views/Settings/Profile.vue'),
+        meta: { requiresAuth: true }
       },
       {
         path: 'preferences',
         name: 'Preferences',
-        component: () => import('@/views/Settings/Preferences.vue')
-      },
-      {
-        path: 'notifications',
-        name: 'Notifications',
-        component: () => import('@/views/Settings/Notification.vue')
-      },
-      {
-        path: 'user-management',
-        name: 'UserManagement',
-        component: () => import('@/views/Settings/UserManagement.vue'),
-        meta: { roles: ['admin'] }
-      },
-      {
-        path: 'data-sources',
-        name: 'DataSources',
-        component: () => import('@/views/Settings/DataSources.vue')
-      },
-      {
-        path: 'permissions',
-        name: 'Permissions',
-        component: () => import('@/views/Settings/Permissions.vue'),
-        meta: { roles: ['admin'] }
+        component: () => import('@/views/Settings/Preferences.vue'),
+        meta: { requiresAuth: true }
       }
     ]
+  },
+
+  // Support
+  {
+    path: '/support',
+    name: 'Support',
+    component: () => import('@/views/Support.vue'),
+    meta: { requiresAuth: true }
   },
 
   // 404
@@ -119,35 +107,29 @@ const router = createRouter({
   routes
 })
 
-// Navigation Guards - UPDATED: No more next() callback
-router.beforeEach(async (to, from) => {
+// Navigation Guard - SIMPLIFIED
+router.beforeEach((to) => {
   const authStore = useAuthStore()
-  const userStore = useUserStore()
-
-  // Check authentication on mount
   authStore.checkAuth()
 
-  // Guest routes (redirect authenticated users to home)
-  if (to.meta.requiresGuest && authStore.isAuthenticated) {
-    return '/'
-  }
-
-  // Protected routes
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     return '/signin'
   }
 
-  // Role-based access
-  if (to.meta.roles && authStore.isAuthenticated) {
-    if (!userStore.permissions.length) {
-      await userStore.fetchUserRole()
-    }
-    if (!to.meta.roles.includes(userStore.userRole)) {
-      return '/403'
-    }
+  if (to.meta.requiresGuest && authStore.isAuthenticated) {
+    return '/'
   }
+})
 
-  // Allow navigation (return undefined or nothing)
+// After navigation - Force scroll and rendering
+router.afterEach(() => {
+  // Ensure page renders immediately
+  setTimeout(() => {
+    const main = document.querySelector('main')
+    if (main) {
+      main.scrollTop = 0
+    }
+  }, 0)
 })
 
 export default router

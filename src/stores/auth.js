@@ -14,7 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 800))
 
-      // Mock validation
+      // Simple validation
       if (!email || !password) {
         error.value = 'Email and password required'
         return false
@@ -25,19 +25,21 @@ export const useAuthStore = defineStore('auth', () => {
         id: '1',
         name: 'John Doe',
         email: email,
-        role: 'user',
+        role: 'admin',
       }
 
       // Mock token
       const mockToken = 'mock-token-' + Date.now()
 
+      // Save to localStorage
       localStorage.setItem('authToken', mockToken)
       localStorage.setItem('user', JSON.stringify(mockUser))
-      
+
+      // Update store
       user.value = mockUser
       isAuthenticated.value = true
 
-      console.log('✅ Mock login successful')
+      console.log('✅ Login successful')
       return true
     } catch (err) {
       error.value = 'Login failed'
@@ -55,7 +57,7 @@ export const useAuthStore = defineStore('auth', () => {
       // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 900))
 
-      // Mock validation
+      // Simple validation
       if (!email || !password || !name) {
         error.value = 'All fields required'
         return false
@@ -71,19 +73,21 @@ export const useAuthStore = defineStore('auth', () => {
         id: '1',
         name: name,
         email: email,
-        role: 'user',
+        role: 'admin',
       }
 
       // Mock token
       const mockToken = 'mock-token-' + Date.now()
 
+      // Save to localStorage
       localStorage.setItem('authToken', mockToken)
       localStorage.setItem('user', JSON.stringify(mockUser))
-      
+
+      // Update store
       user.value = mockUser
       isAuthenticated.value = true
 
-      console.log('✅ Mock signup successful')
+      console.log('✅ Signup successful')
       return true
     } catch (err) {
       error.value = 'Signup failed'
@@ -95,21 +99,30 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   const logout = () => {
+    // Clear localStorage
     localStorage.removeItem('authToken')
     localStorage.removeItem('user')
+
+    // Reset store
     user.value = null
     isAuthenticated.value = false
+    error.value = null
+
     console.log('✅ Logout successful')
   }
 
   const checkAuth = () => {
     const token = localStorage.getItem('authToken')
     const storedUser = localStorage.getItem('user')
-    
+
     if (token && storedUser) {
-      isAuthenticated.value = true
-      user.value = JSON.parse(storedUser)
-      console.log('✅ Auth restored from storage')
+      try {
+        user.value = JSON.parse(storedUser)
+        isAuthenticated.value = true
+      } catch (err) {
+        console.error('Error parsing user:', err)
+        logout()
+      }
     } else {
       isAuthenticated.value = false
       user.value = null

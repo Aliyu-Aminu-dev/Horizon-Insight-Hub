@@ -9,4 +9,7 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 
-app.mount('#app')
+// Mount and ensure router is ready
+router.isReady().then(() => {
+  app.mount('#app')
+})
