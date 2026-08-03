@@ -93,13 +93,15 @@
           </button>
         </div>
 
-        <!-- Chart -->
-        <canvas ref="revenueChartRef"></canvas>
+        <!-- Chart Container with defined height -->
+        <div style="position: relative; width: 100%; height: 300px">
+          <canvas ref="revenueChartRef" style="display: block"></canvas>
+        </div>
       </div>
 
      <!-- Team Activity -->
       <div
-        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #DFE3E6"
       >
         <div
           style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px"
@@ -186,13 +188,13 @@
       <table style="width: 100%; border-collapse: collapse">
         <tbody>
           <tr v-for="(performer, idx) in performers" :key="idx" style="border-top: 1px solid #f3f4f6">
-            <!-- Avatar -->
-            <td style="padding: 12px 20px; width: 36px">
-              <div
-                style="width: 32px; height: 32px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #1222c7"
-              >
-                {{ performer.name.charAt(0) }}
-              </div>
+            <!-- Avatar with Logo -->
+            <td style="padding: 12px 20px; width: 70px">
+              <img 
+                :src="performer.logo" 
+                :alt="performer.name"
+                style="width: 32px; height: 32px; border-radius: 50%; object-fit: contain; background: #f3f4f6; padding: 4px"
+              />
             </td>
 
             <!-- Name & Market Cap -->
@@ -271,7 +273,8 @@ import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
-  PointElement,
+  PointElement,         // ← ADD THIS
+  LineController,
   LineElement,
   Title,
   Tooltip,
@@ -283,7 +286,8 @@ ChartJS.register(
   CategoryScale,
   LinearScale,
   PointElement,
-  LineElement,
+  LineElement,          // ← ADD THIS
+  LineController,     
   Title,
   Tooltip,
   Legend,
@@ -438,7 +442,7 @@ const teamActivity = ref([
 // Time Ranges
 const timeRanges = ref(['1H', '1D', '7D', '1M'])
 
-// Top Performers Data
+// Top Performers Data with logo images
 const performers = ref([
   {
     name: 'Bitcoin',
@@ -448,15 +452,17 @@ const performers = ref([
     price: '₦12,863.08',
     change: '+₦67.21 (+4.33%)',
     up: true,
+    logo: new URL('@/assets/images/bitcoin 1.png', import.meta.url).href,
   },
   {
-    name: 'Eathereum',
+    name: 'Ethereum',
     cap: '₦27.4 Billions',
     category: 'Branded T-Shirts',
     date: '24 Apr 2021',
     price: '₦08,266.04',
     change: '+₦51.19 (+5.64%)',
     up: true,
+    logo: new URL('@/assets/images/etherum 1.png', import.meta.url).href,
   },
   {
     name: 'Avalanche',
@@ -466,6 +472,7 @@ const performers = ref([
     price: '₦11,896.13',
     change: '-₦59.01 (-4.08%)',
     up: false,
+    logo: new URL('@/assets/images/avalanche 1.png', import.meta.url).href,
   },
   {
     name: 'Dogecoin',
@@ -475,6 +482,7 @@ const performers = ref([
     price: '₦15,999.06',
     change: '+₦74.05 (+3.12%)',
     up: true,
+    logo: new URL('@/assets/images/doge.png', import.meta.url).href,
   },
   {
     name: 'Binance',
@@ -484,6 +492,7 @@ const performers = ref([
     price: '₦13,786.18',
     change: '-₦81.05 (-9.22%)',
     up: false,
+    logo: new URL('@/assets/images/binance-coin 1.png', import.meta.url).href,
   },
   {
     name: 'Litecoin',
@@ -493,6 +502,7 @@ const performers = ref([
     price: '₦10,604.27',
     change: '+₦76.12 (+4.92%)',
     up: true,
+    logo: new URL('@/assets/images/litecoin 1.png', import.meta.url).href,
   },
 ])
 
@@ -517,6 +527,12 @@ onMounted(() => {
       revenueChart.destroy()
     }
 
+    // Create linear gradient
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400)
+    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.4)')      // Blue at top
+    gradient.addColorStop(0.5, 'rgba(37, 99, 235, 0.15)')   // Lighter blue in middle
+    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.02)')     // Almost transparent at bottom
+
     revenueChart = new ChartJS(ctx, {
       type: 'line',
       data: {
@@ -525,21 +541,26 @@ onMounted(() => {
           {
             label: 'Revenue',
             data: revenueData.map((d) => d.value),
-            borderColor: '#1222c7',
-            backgroundColor: 'rgba(18, 34, 199, 0.1)',
+            borderColor: '#1222c7',                          // Dark blue line
+            backgroundColor: gradient,                        // Gradient fill
             fill: true,
             tension: 0.4,
-            borderWidth: 2,
-            pointRadius: 4,
+            borderWidth: 3,
+            pointRadius: 5,
             pointBackgroundColor: '#1222c7',
-            pointBorderColor: '#fff',
+            pointBorderColor: '#ffffff',
             pointBorderWidth: 2,
+            pointHoverRadius: 7,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: true,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
         plugins: {
           legend: {
             display: false,
@@ -547,10 +568,13 @@ onMounted(() => {
           tooltip: {
             backgroundColor: 'rgba(0, 0, 0, 0.8)',
             padding: 12,
-            titleFont: { size: 14 },
+            titleFont: { size: 14, weight: 'bold' },
             bodyFont: { size: 12 },
+            borderColor: '#e5e7eb',
+            borderWidth: 1,
+            displayColors: false,
             callbacks: {
-              label: (context) => formatCurrency(context.parsed.y),
+              label: (context) => `Revenue: ${formatCurrency(context.parsed.y)}`,
             },
           },
         },
@@ -559,14 +583,26 @@ onMounted(() => {
             beginAtZero: true,
             grid: {
               color: 'rgba(0, 0, 0, 0.05)',
+              drawBorder: false,
             },
             ticks: {
               callback: (value) => formatCurrency(value),
+              font: {
+                size: 12,
+              },
+              color: '#707070',
             },
           },
           x: {
             grid: {
               display: false,
+              drawBorder: false,
+            },
+            ticks: {
+              font: {
+                size: 12,
+              },
+              color: '#707070',
             },
           },
         },
