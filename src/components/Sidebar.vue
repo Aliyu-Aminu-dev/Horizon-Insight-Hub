@@ -5,27 +5,35 @@
       collapsed ? 'w-20' : 'w-64'
     )"
   >
-    <!-- Logo Section -->
+  <!-- Logo Section -->
     <div class="border-b border-gray-200 p-4 h-20 flex items-center justify-between">
       <router-link to="/" v-if="!collapsed" class="flex items-center gap-3 flex-1">
-        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center flex-shrink-0">
-          <span class="text-white font-bold text-lg">H</span>
-        </div>
-        <div class="min-w-0">
-          <p class="font-bold text-gray-900 text-sm leading-none">HORIZON</p>
-          <p class="text-xs text-gray-500 leading-none">InsightHub</p>
+        <div class="w-50 h-50 rounded flex items-center justify-center flex-shrink-0">
+          <img
+          src="@/assets/images/logo.png"
+          alt="Horizon Logo"
+          class="h-12 w-auto object-contain"
+        />
         </div>
       </router-link>
       <router-link to="/" v-else class="flex items-center justify-center w-full">
-        <div class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center">
-          <span class="text-white font-bold text-lg">H</span>
+        <div class="w-50 h-50 rounded flex items-center justify-center">
+          <img
+          src="@/assets/images/logo H.png"
+          alt="Horizon Logo"
+          class="h-12 w-12 object-contain"
+        />
         </div>
       </router-link>
       <button
         @click="$emit('toggle')"
         class="hover:bg-gray-100 p-2 rounded-lg transition ml-2 flex-shrink-0"
       >
-        <Menu :size="20" class="text-gray-600" />
+        <img
+          src="@/assets/images/layout.png"
+          alt="Toggle sidebar"
+          class="w-5 h-5 object-contain"
+        />
       </button>
     </div>
 
@@ -34,7 +42,7 @@
       <!-- Dashboards Section Header -->
       <div
         v-if="!collapsed"
-        class="px-3 py-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-3"
+        class="px-3 py-2 text-xs font-bold text-blue-800 uppercase tracking-wider mb-3"
       >
         Dashboards
       </div>
@@ -50,7 +58,7 @@
       <!-- System Section Header -->
       <div
         v-if="!collapsed"
-        class="px-3 py-4 mt-6 text-xs font-bold text-blue-600 uppercase tracking-wider"
+        class="px-3 py-4 mt-6 text-xs font-bold text-blue-800 uppercase tracking-wider"
       >
         System
       </div>
@@ -70,11 +78,11 @@
         v-if="!collapsed"
         class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition"
       >
-        <div
-          class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white font-bold flex-shrink-0 text-sm"
-        >
-          {{ userInitial }}
-        </div>
+        <img
+          src="@/assets/images/profile.png"
+          alt="userName"
+          class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+        />
         <div class="min-w-0 flex-1">
           <p class="font-semibold text-sm text-gray-900 truncate">
             {{ userName }}
@@ -85,11 +93,11 @@
         </div>
       </div>
       <div v-else class="flex justify-center">
-        <div
-          class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white font-bold text-sm"
-        >
-          {{ userInitial }}
-        </div>
+        <img
+          :src="userAvatar"
+          :alt="userName"
+          class="w-10 h-10 rounded-full object-cover"
+        />
       </div>
     </div>
   </aside>
