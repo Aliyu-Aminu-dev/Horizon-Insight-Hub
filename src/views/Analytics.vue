@@ -220,28 +220,13 @@
 import { ref, onMounted } from 'vue'
 import {
   Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
+  LineController,
   LineElement,
+  BarController,
   BarElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
+  PointElement,
 } from 'chart.js'
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-)
 
 const cohortChartRef = ref(null)
 const attributionChartRef = ref(null)

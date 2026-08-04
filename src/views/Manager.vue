@@ -258,18 +258,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import TargetBar from '@/components/TargetBar.vue'
 import {
   Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
+  BarController,
   BarElement,
-  Title,
-  Tooltip,
-  Legend,
 } from 'chart.js'
-import TargetBar from '@/components/TargetBar.vue'
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 const teamChartRef = ref(null)
 let teamChart = null

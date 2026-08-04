@@ -271,28 +271,10 @@ import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import {
   Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,         // ← ADD THIS
   LineController,
   LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
-} from 'chart.js'
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
   PointElement,
-  LineElement,          // ← ADD THIS
-  LineController,     
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-)
+} from 'chart.js'
 
 const authStore = useAuthStore()
 const revenueChartRef = ref(null)

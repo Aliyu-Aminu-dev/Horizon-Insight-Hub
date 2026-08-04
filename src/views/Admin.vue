@@ -174,36 +174,47 @@
               {{ sync.lastAttempt }}
             </td>
             <td style="padding: 14px 16px">
-              <span
-                :style="{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color:
-                    sync.status === 'Error' ? '#ef4444' : '#f59e0b',
-                }"
-              >
-                <span
-                  :style="{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background:
-                      sync.status === 'Error' ? '#ef4444' : '#f59e0b',
-                    display: 'inline-block',
-                  }"
-                />
-                {{ sync.status }}
-              </span>
-            </td>
+  <span
+    :style="{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '4px',
+      fontSize: '12px',
+      fontWeight: 600,
+      color:
+        sync.status === 'Error' ? '#ef4444' : '#f59e0b',
+      padding: '4px 8px',
+      background: sync.status === 'Error' ? '#fef2f2' : '#fffbeb',
+      borderRadius: '12px',
+    }"
+  >
+    <span
+      :style="{
+        width: '6px',
+        height: '6px',
+        borderRadius: '50%',
+        background:
+          sync.status === 'Error' ? '#ef4444' : '#f59e0b',
+        display: 'inline-block',
+      }"
+    />
+    {{ sync.status }}
+  </span>
+</td>
             <td style="padding: 14px 16px">
-              <button
-                style="background: #1222c7; color: white; border: none; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
-              >
-                ↺ Retry
-              </button>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+  <!-- First Component/Button -->
+  <button
+    style="background: #1222c7; color: white; border: none; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; gap: 6px"
+  >
+    <img
+      src="@/assets/images/refresh.png"
+      alt="refresh"
+      style="width: 12px; height: 12px; object-fit: contain"
+    />
+    Refresh
+  </button>
+</div>
             </td>
           </tr>
         </tbody>
@@ -247,26 +258,11 @@ import {
 } from 'lucide-vue-next'
 import {
   Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
+  LineController,
   LineElement,
-  Title,
-  Tooltip,
-  Legend,
+  PointElement,
   ArcElement,
 } from 'chart.js'
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  ArcElement
-)
 
 const apiChartRef = ref(null)
 const pieChartRef = ref(null)
