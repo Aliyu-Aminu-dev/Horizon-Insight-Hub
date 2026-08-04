@@ -60,7 +60,7 @@ const routes = [
     meta: { requiresAuth: true }
   },
 
-  // Settings
+  // Settings Routes
   {
     path: '/settings',
     name: 'Settings',
@@ -69,18 +69,36 @@ const routes = [
     children: [
       {
         path: '',
-        redirect: 'profile'
-      },
-      {
-        path: 'profile',
-        name: 'Profile',
-        component: () => import('@/views/Settings/Profile.vue'),
-        meta: { requiresAuth: true }
+        redirect: '/settings/preferences'
       },
       {
         path: 'preferences',
-        name: 'Preferences',
+        name: 'SettingsPreferences',
         component: () => import('@/views/Settings/Preferences.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'notifications',
+        name: 'SettingsNotifications',
+        component: () => import('@/views/Settings/Notifications.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'users',
+        name: 'SettingsUserManagement',
+        component: () => import('@/views/Settings/UserManagement.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'datasources',
+        name: 'SettingsDataSources',
+        component: () => import('@/views/Settings/DataSources.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: 'permissions',
+        name: 'SettingsPermissions',
+        component: () => import('@/views/Settings/Permissions.vue'),
         meta: { requiresAuth: true }
       }
     ]
@@ -107,7 +125,7 @@ const router = createRouter({
   routes
 })
 
-// Navigation Guard - SIMPLIFIED
+// Navigation Guard
 router.beforeEach((to) => {
   const authStore = useAuthStore()
   authStore.checkAuth()
@@ -121,9 +139,8 @@ router.beforeEach((to) => {
   }
 })
 
-// After navigation - Force scroll and rendering
+// After navigation
 router.afterEach(() => {
-  // Ensure page renders immediately
   setTimeout(() => {
     const main = document.querySelector('main')
     if (main) {
