@@ -12,7 +12,7 @@
       </div>
       <div style="display: flex; gap: 10px">
         <button
-          style="display: flex; align-items: center; gap: 4px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
+          style="display: flex; align-items: center; gap: 4px; border: 1px solid #DFE3E6; border-radius: 8px; padding: 8px 14px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
         >
           June
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -26,7 +26,7 @@
           </svg>
         </button>
         <button
-          style="display: flex; align-items: center; gap: 6px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 14px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
+          style="display: flex; align-items: center; gap: 6px; border: 1px solid #DFE3E6; border-radius: 8px; padding: 8px 14px; background: white; font-size: 13px; color: #080c18; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif"
         >
           ⬇ Export Data
         </button>
@@ -40,15 +40,18 @@
       <div
         v-for="stat in managerStats"
         :key="stat.label"
-        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 18px; border: 1px solid #DFE3E6"
       >
         <div
           style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px"
         >
           <div
-            :style="getStatIconStyle(stat.color)"
           >
-            {{ stat.icon }}
+            <img 
+              :src="stat.image" 
+              :alt="stat.label"
+              style="width: 30px; height: 30px; object-fit: contain"
+            />
           </div>
           <span :style="getStatBadgeStyle(stat.up)">
             {{ stat.up ? '↗' : '↘' }} {{ stat.badge }}
@@ -65,7 +68,7 @@
 
     <!-- Team Performance Chart -->
     <div
-      style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6; margin-bottom: 24px"
+      style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #DFE3E6; margin-bottom: 24px"
     >
       <div
         style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px"
@@ -100,15 +103,17 @@
         </div>
       </div>
 
-      <!-- Chart -->
-      <canvas ref="teamChartRef"></canvas>
+      <!-- Chart Container with defined height -->
+      <div style="position: relative; width: 100%; height: 300px">
+        <canvas ref="teamChartRef" style="display: block"></canvas>
+      </div>
     </div>
 
     <!-- Pipeline + Individual Performance -->
     <div style="display: grid; grid-template-columns: 300px 1fr; gap: 16px">
       <!-- Sales Pipeline -->
       <div
-        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6"
+        style="background: white; border-radius: 12px; padding: 20px; border: 1px solid #DFE3E6"
       >
         <div style="font-weight: 700; font-size: 15px; color: #080c18; margin-bottom: 16px">
           Sales Pipeline
@@ -157,7 +162,7 @@
 
       <!-- Individual Performance Table -->
       <div
-        style="background: white; border-radius: 12px; border: 1px solid #f3f4f6; overflow: hidden"
+        style="background: white; border-radius: 12px; border: 1px solid #DFE3E6; overflow: hidden"
       >
         <div
           style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f3f4f6"
@@ -190,26 +195,48 @@
               :key="idx"
               style="border-top: 1px solid #f3f4f6"
             >
+              <!-- Avatar Column -->
+              <td style="padding: 12px 14px; width: 40px">
+                <img 
+                  :src="person.avatar" 
+                  :alt="person.name"
+                  style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover"
+                />
+              </td>
+
+              <!-- Name -->
               <td
                 style="padding: 12px 14px; font-weight: 600; font-size: 14px; color: #080c18"
               >
                 {{ person.name }}
               </td>
+
+              <!-- Revenue -->
               <td style="padding: 12px 14px; font-size: 13px; font-weight: 500; color: #080c18">
                 {{ person.revenue }}
               </td>
+
+              <!-- Target Bar -->
               <td style="padding: 12px 14px">
                 <TargetBar :pct="person.target" :up="person.target >= 100" />
               </td>
+
+              <!-- Deals -->
               <td style="padding: 12px 14px; font-size: 13px; color: #707070">
                 {{ person.deals }}
               </td>
+
+              <!-- Pipeline -->
               <td style="padding: 12px 14px; font-size: 13px; color: #707070">
                 {{ person.pipe }}
               </td>
+
+              <!-- Activity -->
               <td style="padding: 12px 14px; font-size: 13px; color: #707070">
                 {{ person.activity }}
               </td>
+
+              <!-- Status -->
               <td style="padding: 12px 14px">
                 <span
                   :style="{
@@ -240,6 +267,7 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js'
+import TargetBar from '@/components/TargetBar.vue'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
@@ -276,7 +304,7 @@ const statusColors = {
 // Data
 const managerStats = ref([
   {
-    icon: '📈',
+    image: new URL('@/assets/images/Revenue2.png', import.meta.url).href,
     label: 'Revenue This Month',
     value: '₦1.01M',
     badge: '+8.4%',
@@ -284,7 +312,7 @@ const managerStats = ref([
     color: '#eef0fd',
   },
   {
-    icon: '🎯',
+    image: new URL('@/assets/images/Target.png', import.meta.url).href,
     label: 'vs. Target',
     value: '96.3%',
     badge: '-3.7%',
@@ -292,7 +320,7 @@ const managerStats = ref([
     color: '#fef9ee',
   },
   {
-    icon: '💎',
+    image: new URL('@/assets/images/Pipeline.png', import.meta.url).href,
     label: 'Pipeline Value',
     value: '₦4.2M',
     badge: '+14.2%',
@@ -300,7 +328,7 @@ const managerStats = ref([
     color: '#eefbf3',
   },
   {
-    icon: '🏆',
+    image: new URL('@/assets/images/Win.png', import.meta.url).href,
     label: 'Win Rate',
     value: '28.9%',
     badge: '+1.2%',
@@ -329,6 +357,7 @@ const pipeline = ref([
 const individuals = ref([
   {
     name: 'Sarah T.',
+    avatar: new URL('@/assets/images/sarah.png', import.meta.url).href,
     revenue: '₦182K',
     target: 113.8,
     deals: 10,
@@ -338,6 +367,7 @@ const individuals = ref([
   },
   {
     name: 'Marcus E.',
+    avatar: new URL('@/assets/images/marcus.png', import.meta.url).href,
     revenue: '₦145K',
     target: 89.6,
     deals: 8,
@@ -347,6 +377,7 @@ const individuals = ref([
   },
   {
     name: 'Bella S.',
+    avatar: new URL('@/assets/images/bella.png', import.meta.url).href,
     revenue: '₦198K',
     target: 123.8,
     deals: 11,
@@ -356,6 +387,7 @@ const individuals = ref([
   },
   {
     name: 'Jake T.',
+    avatar: new URL('@/assets/images/jake.png', import.meta.url).href,
     revenue: '₦112K',
     target: 70.0,
     deals: 6,
@@ -365,6 +397,7 @@ const individuals = ref([
   },
   {
     name: 'Emma W.',
+    avatar: new URL('@/assets/images/emma.png', import.meta.url).href,
     revenue: '₦167K',
     target: 104.4,
     deals: 9,
@@ -374,6 +407,7 @@ const individuals = ref([
   },
   {
     name: 'Liam B.',
+    avatar: new URL('@/assets/images/liam.png', import.meta.url).href,
     revenue: '₦203K',
     target: 126.9,
     deals: 11,
@@ -384,6 +418,7 @@ const individuals = ref([
 ])
 
 const tableHeaders = [
+  'AVATAR',
   'NAME',
   'REVENUE',
   '% OF TARGET',
@@ -432,7 +467,7 @@ onMounted(() => {
       },
       options: {
         responsive: true,
-        maintainAspectRatio: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: {
             display: false,
@@ -470,5 +505,5 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Target bar component */
+/* Smooth transitions */
 </style>
