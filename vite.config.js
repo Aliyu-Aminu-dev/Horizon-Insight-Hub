@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite' // <-- 1. Add this import line
+import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  base: '/Horizon-Insight-Hub/', // <-- Change to '/Horizon-Insight-Hub/' ONLY if that is your actual GitHub repo name
   plugins: [
     vue(),
-    tailwindcss() // <-- 2. Add the Tailwind plugin here
+    tailwindcss()
   ],
   resolve: {
     alias: {
@@ -22,6 +23,5 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api/, '')
       }
     }
-  }
-base:'/Horizon-Insight-Hub/'
+  } // <-- Note: putting `base` at the top avoids missing comma issues here
 })
