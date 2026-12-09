@@ -19,7 +19,7 @@
       <router-link to="/" v-else class="flex items-center justify-center w-full">
         <div class="w-50 h-50 rounded flex items-center justify-center">
           <img
-          src="@/assets/images/logoh.png"
+          src="@/assets/images/logo2.png"
           alt="Horizon Logo"
           class="h-12 w-12 object-contain"
         />
