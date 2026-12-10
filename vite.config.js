@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  base: '/Horizon-Insight-Hub/', // <-- Change to '/Horizon-Insight-Hub/' ONLY if that is your actual GitHub repo name
+  base: '/', // <-- Change to '/Horizon-Insight-Hub/' ONLY if that is your actual GitHub repo name
   plugins: [
     vue(),
     tailwindcss()
